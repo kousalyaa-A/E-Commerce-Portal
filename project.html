@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SmartHub - E-Commerce Demo</title>
+<style>
+  :root{
+    --theme: rgb(252, 109, 109);
+    --bg: #f5f5f5;
+    --card: #fff;
+    --muted: #6b7280;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:var(--bg);color:#111}
+  /* Header + Nav */
+  header{background:var(--theme);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{font-weight:700;font-size:1.25rem}
+  nav ul{list-style:none;display:flex;gap:14px;margin:0;padding:0;align-items:center}
+  nav a{color:#fff;text-decoration:none;padding:8px 10px;border-radius:8px}
+  nav a:hover{background:rgba(255,255,255,0.12)}
+  .actions{display:flex;gap:10px;align-items:center}
+  .btn{background:#fff;color:var(--theme);padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#fff}
+  /* container */
+  .container{max-width:1100px;margin:18px auto;padding:0 16px}
+  .hero{display:flex;gap:18px;align-items:flex-start}
+  .left{flex:1}
+  .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 8px 22px rgba(17,24,39,0.06)}
+  /* product grid */
+  .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+  .product{padding:10px;border-radius:8px;text-align:center}
+  .product img{width:100%;height:140px;object-fit:cover;border-radius:6px}
+  .price{color:var(--theme);font-weight:700;margin-top:6px}
+  .small{color:var(--muted);font-size:0.9rem}
+  /* side */
+  aside .card{margin-bottom:12px}
+  /* lists */
+  .list-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed #eef2f7}
+  .list-item img{width:64px;height:64px;object-fit:cover;border-radius:6px}
+  .meta{flex:1}
+  /* forms */
+  form{display:flex;flex-direction:column;gap:8px}
+  label{font-size:0.9rem}
+  input,textarea,select{padding:8px;border-radius:8px;border:1px solid #d1d5db}
+  input:focus,textarea:focus,select:focus{outline:2px solid rgba(252,109,109,0.14)}
+  .error{color:#be123c;font-size:0.9rem}
+  .success{color:#059669}
+  footer{padding:18px;text-align:center;color:var(--muted);margin-top:18px}
+  /* modal */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);padding:16px}
+  .modal.open{display:flex}
+  .modal .card{width:100%;max-width:520px}
+  /* category bar */
+  .category-bar{display:flex;gap:32px;align-items:center;overflow:auto;padding:12px;background:#fff;margin-top:12px;border-radius:8px}
+  .cat{display:flex;flex-direction:column;align-items:center;min-width:110px;cursor:pointer}
+  .cat img{width:56px;height:56px;object-fit:cover;margin-bottom:6px}
+  .carousel{margin-top:14px}
+  .carousel .frame{position:relative;border-radius:10px;overflow:hidden;background:#eee;height:160px}
+  .carousel .slides{display:flex;transition:transform .5s ease}
+  .carousel .slide{min-width:100%;height:160px}
+  .carousel img{width:100%;height:160px;object-fit:cover;display:block}
+  @media (max-width:900px){.hero{flex-direction:column}.search input{width:200px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div class="brand">SmartHub</div>
+    <nav>
+      <ul>
+        <li><a href="#home" data-nav>Home</a></li>
+        <li><a href="#products" data-nav>Product Items</a></li>
+        <li><a href="#contact" data-nav>Contact Us</a></li>
+        <li><a href="#about" data-nav>About Us</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="actions">
+    <button class="btn-ghost" id="open-auth">Login / Register</button>
+    <button class="btn" id="open-cart">Cart (<span id="cart-count">0</span>)</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <section id="home" class="hero">
+    <div class="left">
+      <div class="card">
+        <h2>Welcome to SmartHub</h2>
+
+        <!-- category bar -->
+        <div style="margin-top:12px" class="category-bar" id="category-bar">
+          <!-- categories rendered by JS -->
+        </div>
+
+    
+
+      <!-- product grid -->
+      <div class="card" style="margin-top:14px">
+        <h3>Product Items</h3>
+        <div class="products" id="products-grid"></div>
+      </div>
+    </div>
+<br><br>
+    <aside style="width:320px">
+      <div class="card">
+        
+        <h4>Session</h4>
+        <p id="session-info" class="small">Not signed in</p>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn-ghost" id="btn-account">Account</button>
+          <button class="btn-ghost" id="btn-logout" style="display:none">Logout</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h4>Quick Links</h4>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn-ghost" id="view-wishlist">View Wishlist</button>
+          <button class="btn-ghost" id="view-orders">My Orders</button>
+          <button class="btn-ghost" id="view-reviews">Comments & Reviews</button>
+          <button class="btn-ghost" id="open-support">Customer Care</button>
+          <button class="btn-ghost" id="open-report">Report an Issue</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Orders -->
+  <section id="orders-section" style="margin-top:16px;display:none">
+    <div class="card">
+      <h3>My Orders</h3>
+      <div id="orders-list"></div>
+    </div>
+  </section>
+
+  <!-- Wishlist -->
+  <section id="wishlist-section" style="margin-top:16px;display:none">
+    <div class="card">
+      <h3>Wishlist</h3>
+      <div id="wishlist-list"></div>
+    </div>
+  </section>
+
+  <!-- Product Detail & Reviews -->
+  <section id="product-detail" style="margin-top:16px;display:none">
+    <div class="card">
+      <button class="btn-ghost" id="back-to-products">← Back to products</button>
+      <div id="product-content" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- Reviews page -->
+  <section id="reviews-section" style="margin-top:16px;display:none">
+    <div class="card">
+      <h3>Comments & Reviews</h3>
+      <div id="reviews-list"></div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" style="margin-top:16px">
+    <div class="card">
+      <h3>Contact Us</h3>
+      <p class="small">Email: support@smarthub.demo | Phone: +91 99999 99999</p>
+      <form id="contact-form">
+        <label>Name</label><input id="contact-name" required>
+        <label>Email</label><input id="contact-email" type="email" required>
+        <label>Message</label><textarea id="contact-message" rows="4" required></textarea>
+        <div style="display:flex;gap:8px"><button class="btn" type="submit">Send</button></div>
+        <p id="contact-msg" class="small"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" style="margin-top:16px">
+    <div class="card">
+      <h3>About Us</h3>
+      <p class="small">SmartHub — a e-commerce site </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  © 2025 SmartHub — Demo portal
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="modal" id="modal-auth">
+  <div class="card">
+    <div id="auth-area">
+      <h3 id="auth-title">Login</h3>
+      <form id="login-form">
+        <label>Email</label><input id="login-email" type="email" required>
+        <label>Password</label><input id="login-password" type="password" required>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" type="submit">Login</button>
+          <button class="btn-ghost" type="button" id="show-register">Register</button>
+        </div>
+        <p id="login-error" class="error"></p>
+      </form>
+
+      <form id="register-form" style="display:none">
+        <h4>Create Account</h4>
+        <label>Full name</label><input id="reg-name" required>
+        <label>Email</label><input id="reg-email" type="email" required>
+        <label>Mobile</label><input id="reg-mobile" required>
+        <label>Password</label><input id="reg-password" type="password" required>
+        <label>Confirm Password</label><input id="reg-password2" type="password" required>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" type="submit">Create</button>
+          <button class="btn-ghost" type="button" id="show-login">Back</button>
+        </div>
+        <p id="register-error" class="error"></p>
+        <p id="register-success" class="success"></p>
+      </form>
+
+      <div style="text-align:right;margin-top:8px"><button class="btn-ghost" id="close-auth">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUPPORT MODAL -->
+<div class="modal" id="modal-support">
+  <div class="card">
+    <h3>Customer Support</h3>
+    <form id="support-form">
+      <label>Subject</label><input id="support-subject" required>
+      <label>Order ID (optional)</label><input id="support-order">
+      <label>Details</label><textarea id="support-details" rows="4" required></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" type="submit">Submit</button>
+        <button class="btn-ghost" type="button" id="close-support">Cancel</button>
+      </div>
+      <p id="support-msg" class="small"></p>
+    </form>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal" id="modal-report">
+  <div class="card">
+    <h3>Report an Issue</h3>
+    <form id="report-form">
+      <label>Issue Type</label>
+      <select id="report-type">
+        <option value="wrong">Wrong Product Received</option>
+        <option value="damaged">Damaged Item</option>
+        <option value="payment">Payment Failure</option>
+        <option value="other">Other</option>
+      </select>
+      <label>Order ID</label><input id="report-orderid">
+      <label>Details</label><textarea id="report-details" rows="3"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" type="submit">Submit Report</button>
+        <button class="btn-ghost" type="button" id="close-report">Cancel</button>
+      </div>
+      <p id="report-msg" class="small"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+/* -------------------------
+   Demo data + localStorage keys
+   ------------------------- */
+const sampleProducts = [
+  {id:'p1',name:'Smart TV',price:34999,img:'https://i.pinimg.com/1200x/57/80/ac/5780ac2b64c9f4177054455119124a8e.jpg'},
+  {id:'p2',name:'Smart Speaker',price:3499,img:'https://i.pinimg.com/1200x/44/d0/12/44d01264ba01ce99cb0e4e198ddd121f.jpg'},
+  {id:'p3',name:'Smart Bulb',price:499,img:'https://i.pinimg.com/736x/2e/c4/05/2ec4059d6aa3c93c387b68001c3f2a42.jpg'},
+  {id:'p4',name:'Smart Door Lock',price:6999,img:'https://i.pinimg.com/736x/8d/fa/69/8dfa696c7d10384be1438c7df4cff795.jpg'},
+  {id:'p5',name:'Smart Thermostat',price:5999,img:'https://i.pinimg.com/736x/d2/81/b0/d281b0d35d9311dd3579797d87605081.jpg'}
+];
+
+const LS_USERS='sh_users', LS_SESSION='sh_session', LS_CART='sh_cart', LS_WISHLIST='sh_wishlist', LS_ORDERS='sh_orders', LS_REVIEWS='sh_reviews', LS_REPORTS='sh_reports', LS_SUPPORT='sh_supports';
+
+function readLS(k, fallback){ try{ return JSON.parse(localStorage.getItem(k)) || fallback }catch(e){return fallback} }
+function writeLS(k,v){ localStorage.setItem(k,JSON.stringify(v)) }
+
+/* initialize storages */
+if(!readLS(LS_USERS, null)) writeLS(LS_USERS, []);
+if(!readLS(LS_CART, null)) writeLS(LS_CART, []);
+if(!readLS(LS_WISHLIST, null)) writeLS(LS_WISHLIST, []);
+if(!readLS(LS_ORDERS, null)) writeLS(LS_ORDERS, []);
+if(!readLS(LS_REVIEWS, null)) writeLS(LS_REVIEWS, []);
+if(!readLS(LS_REPORTS, null)) writeLS(LS_REPORTS, []);
+if(!readLS(LS_SUPPORT, null)) writeLS(LS_SUPPORT, []);
+
+/* shortcuts */
+const $ = (sel, el=document) => el.querySelector(sel);
+const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+
+/* -------------------------
+   Render UI: categories, products, carousel
+   ------------------------- */
+const categories = [
+  {id:'home-dev',title:'Smart Home Devices',icon:'https://cdn-icons-png.flaticon.com/128/1046/1046857.png'},
+  {id:'wear',title:'Smart Wearables',icon:'https://cdn-icons-png.flaticon.com/128/882/882704.png'},
+  {id:'kitchen',title:'Smart Kitchen Devices',icon:'https://cdn-icons-png.flaticon.com/128/3075/3075977.png'},
+  {id:'security',title:'Smart Security Devices',icon:'https://cdn-icons-png.flaticon.com/128/3064/3064197.png'},
+  {id:'personal',title:'Smart Personal Devices',icon:'https://cdn-icons-png.flaticon.com/128/1829/1829586.png'}
+];
+
+function renderCategories(){
+  const bar = $('#category-bar');
+  bar.innerHTML = '';
+  categories.forEach(c=>{
+    const d = document.createElement('div'); d.className='cat';
+    d.innerHTML = `<img src="${c.icon}" alt="${c.title}"><div style="font-weight:600">${c.title}</div>`;
+    d.addEventListener('click', ()=> {
+      // filter products by category (demo — we just scroll to product grid)
+      document.getElementById('products-grid').scrollIntoView({behavior:'smooth'});
+    });
+    bar.appendChild(d);
+  });
+}
+
+function renderProducts(){
+  const grid = $('#products-grid'); grid.innerHTML='';
+  sampleProducts.forEach(p=>{
+    const el = document.createElement('div'); el.className='product card';
+    el.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <h4 style="margin:8px 0 0">${p.name}</h4>
+      <div class="price">₹ ${p.price}</div>
+      <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;">
+        <button class="btn" data-buy="${p.id}">Add to Cart</button>
+        <button class="btn-ghost" data-wish="${p.id}">Wishlist</button>
+      </div>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+/* simple carousel using sampleSlides */
+const sampleSlides = [
+  'https://via.placeholder.com/900x160?text=Today%27s+Deal+1',
+  'https://via.placeholder.com/900x160?text=Today%27s+Deal+2',
+  'https://via.placeholder.com/900x160?text=New+Arrival+1'
+];
+
+function initCarousel(){
+  const slidesWrap = $('#slides'); slidesWrap.innerHTML='';
+  sampleSlides.forEach(src=>{
+    const s = document.createElement('div'); s.className='slide';
+    s.innerHTML = `<img src="${src}">`;
+    slidesWrap.appendChild(s);
+  });
+  // basic autoplay one-by-one (loop)
+  let idx = 0;
+  const slides = $$('.slide', slidesWrap);
+  if(slides.length===0) return;
+  slides[0].classList.add('active');
+  setInterval(()=> {
+    slides[idx].classList.remove('active');
+    idx = (idx+1) % slides.length;
+    slides[idx].classList.add('active');
+  }, 3000);
+}
+
+/* -------------------------
+  Session, Auth & Validation
+   ------------------------- */
+function getSession(){ return readLS(LS_SESSION, null) }
+function setSession(user){ writeLS(LS_SESSION, user) }
+function clearSession(){ localStorage.removeItem(LS_SESSION) }
+
+function renderSession(){
+  const s = getSession();
+  if(s){ $('#session-info').textContent = `${s.name} • ${s.email}`; $('#btn-logout').style.display='inline-block' }
+  else { $('#session-info').textContent='Not signed in'; $('#btn-logout').style.display='none' }
+  updateCartCount();
+}
+
+/* validators */
+function validateEmail(e){ return /^\S+@\S+\.\S+$/.test(e) }
+function validateMobile(m){ return /^\d{10}$/.test(m) }
+function passwordOk(p){ return p.length >= 6 }
+
+/* register */
+$('#register-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  $('#register-error').textContent=''; $('#register-success').textContent='';
+  const name = $('#reg-name').value.trim();
+  const email = $('#reg-email').value.trim().toLowerCase();
+  const mobile = $('#reg-mobile').value.trim();
+  const pw = $('#reg-password').value;
+  const pw2 = $('#reg-password2').value;
+  if(!name||!email||!mobile||!pw||!pw2){ $('#register-error').textContent='Please fill all fields'; return }
+  if(!validateEmail(email)){ $('#register-error').textContent='Invalid email'; return }
+  if(!validateMobile(mobile)){ $('#register-error').textContent='Mobile must be 10 digits'; return }
+  if(!passwordOk(pw)){ $('#register-error').textContent='Password must be at least 6 characters'; return }
+  if(pw !== pw2){ $('#register-error').textContent='Passwords do not match'; return }
+  const users = readLS(LS_USERS, []);
+  if(users.some(u=>u.email===email)){ $('#register-error').textContent='Email already registered'; return }
+  const user = {id:'u'+Date.now(),name,email,mobile,password:pw};
+  users.push(user); writeLS(LS_USERS, users);
+  $('#register-success').textContent='Account created, please login.';
+  $('#register-form').reset();
+});
+
+/* login */
+$('#login-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  $('#login-error').textContent='';
+  const email = $('#login-email').value.trim().toLowerCase();
+  const pw = $('#login-password').value;
+  if(!email||!pw){ $('#login-error').textContent='Enter credentials'; return }
+  const users = readLS(LS_USERS, []);
+  const user = users.find(u=>u.email===email && u.password===pw);
+  if(!user){ $('#login-error').textContent='Invalid credentials'; return }
+  setSession({id:user.id,name:user.name,email:user.email});
+  $('#modal-auth').classList.remove('open');
+  renderSession();
+  $('#login-form').reset();
+});
+
+/* show/hide auth forms */
+$('#open-auth').addEventListener('click', ()=> $('#modal-auth').classList.add('open'));
+$('#close-auth').addEventListener('click', ()=> $('#modal-auth').classList.remove('open'));
+$('#show-register').addEventListener('click', ()=> { $('#login-form').style.display='none'; $('#register-form').style.display='block'; $('#auth-title').textContent='Create Account'; });
+$('#show-login').addEventListener('click', ()=> { $('#register-form').style.display='none'; $('#login-form').style.display='block'; $('#auth-title').textContent='Login'; });
+
+/* logout */
+$('#btn-logout').addEventListener('click', ()=>{ clearSession(); renderSession(); alert('Logged out') });
+
+/* account button */
+$('#btn-account').addEventListener('click', ()=> {
+  const s = getSession();
+  if(!s){ $('#modal-auth').classList.add('open'); return }
+  alert(`Account info:\nName: ${s.name}\nEmail: ${s.email}`);
+});
+
+/* -------------------------
+   Cart / Wishlist / Orders
+   ------------------------- */
+function updateCartCount(){ const cart = readLS(LS_CART, []); $('#cart-count').textContent = cart.length || 0; }
+
+document.addEventListener('click', e=>{
+  if(e.target.matches('[data-buy]')){
+    const pid = e.target.getAttribute('data-buy');
+    const session = getSession();
+    if(!session){ alert('Please login to add to cart'); $('#modal-auth').classList.add('open'); return }
+    const cart = readLS(LS_CART, []);
+    cart.push({id:'c'+Date.now(),userId:session.id,productId:pid,qty:1,date:new Date().toISOString()});
+    writeLS(LS_CART, cart); updateCartCount(); alert('Added to cart');
+  }
+  if(e.target.matches('[data-wish]')){
+    const pid = e.target.getAttribute('data-wish');
+    const session = getSession();
+    if(!session){ alert('Please login to add to wishlist'); $('#modal-auth').classList.add('open'); return }
+    const wishlist = readLS(LS_WISHLIST, []);
+    if(wishlist.some(w=>w.userId===session.id && w.productId===pid)){ alert('Already in wishlist'); return }
+    wishlist.push({id:'w'+Date.now(),userId:session.id,productId:pid,date:new Date().toISOString()});
+    writeLS(LS_WISHLIST, wishlist); alert('Added to wishlist');
+  }
+});
+
+/* view wishlist */
+$('#view-wishlist').addEventListener('click', renderWishlist);
+function renderWishlist(){
+  hideAllSections();
+  $('#wishlist-section').style.display='block';
+  const s = getSession();
+  const out = $('#wishlist-list');
+  out.innerHTML = '';
+  if(!s){ out.innerHTML = '<p class="small">Please login to view wishlist.</p>'; return }
+  const all = readLS(LS_WISHLIST, []);
+  const my = all.filter(x=>x.userId===s.id);
+  if(my.length===0){ out.innerHTML='<p class="small">Wishlist is empty</p>'; return }
+  my.forEach(w=>{
+    const prod = sampleProducts.find(p=>p.id===w.productId);
+    const div = document.createElement('div'); div.className='list-item';
+    div.innerHTML = `<img src="${prod.img}"><div class="meta"><strong>${prod.name}</strong><div class="small">₹ ${prod.price}</div></div>
+    <div><button class="btn" data-buy-wish="${w.id}">Move to Cart</button><br><button class="btn-ghost" data-remove-wish="${w.id}" style="margin-top:6px">Remove</button></div>`;
+    out.appendChild(div);
+  });
+}
+
+/* move wishlist to cart / remove */
+document.addEventListener('click', e=>{
+  if(e.target.matches('[data-buy-wish]')){
+    const wid = e.target.getAttribute('data-buy-wish'); const wish = readLS(LS_WISHLIST, []);
+    const item = wish.find(w=>w.id===wid); if(!item) return;
+    const cart = readLS(LS_CART, []); cart.push({id:'c'+Date.now(),userId:item.userId,productId:item.productId,qty:1,date:new Date().toISOString()}); writeLS(LS_CART,cart);
+    writeLS(LS_WISHLIST, wish.filter(w=>w.id!==wid)); renderWishlist(); updateCartCount(); alert('Moved to cart');
+  }
+  if(e.target.matches('[data-remove-wish]')){
+    const wid = e.target.getAttribute('data-remove-wish'); writeLS(LS_WISHLIST, readLS(LS_WISHLIST, []).filter(w=>w.id!==wid)); renderWishlist();
+  }
+});
+
+/* view orders */
+$('#view-orders').addEventListener('click', renderOrders);
+function renderOrders(){
+  hideAllSections(); $('#orders-section').style.display='block';
+  const out = $('#orders-list'); out.innerHTML='';
+  const s = getSession();
+  if(!s){ out.innerHTML='<p class="small">Login to view orders</p>'; return }
+  const orders = readLS(LS_ORDERS, []).filter(o=>o.userId===s.id);
+  if(orders.length===0){ out.innerHTML='<p class="small">No orders yet</p>'; return }
+  orders.forEach(o=>{
+    const prod = sampleProducts.find(p=>p.id===o.productId);
+    const div = document.createElement('div'); div.className='list-item';
+    div.innerHTML = `<img src="${prod.img}"><div class="meta"><strong>${prod.name}</strong><div class="small">Order: ${o.id} • Qty: ${o.qty} • ${o.status}</div></div>`;
+    out.appendChild(div);
+  });
+}
+
+/* simulate placing orders from cart */
+$('#open-cart').addEventListener('click', ()=>{
+  const s = getSession(); if(!s){ alert('Login to place orders'); $('#modal-auth').classList.add('open'); return }
+  const cart = readLS(LS_CART, []).filter(c=>c.userId===s.id);
+  if(cart.length===0){ alert('Cart empty'); return }
+  if(!confirm('Place order for all items in cart?')) return;
+  const orders = readLS(LS_ORDERS, []);
+  cart.forEach(c=>{
+    orders.push({id:'o'+Date.now()+(Math.floor(Math.random()*90)),userId:s.id,productId:c.productId,qty:c.qty||1,status:'Processing',date:new Date().toISOString()});
+  });
+  writeLS(LS_ORDERS, orders);
+  // clear user's cart
+  writeLS(LS_CART, readLS(LS_CART, []).filter(c=>c.userId!==s.id));
+  updateCartCount(); alert('Order placed'); renderOrders();
+});
+
+/* -------------------------
+  Product detail & reviews
+  ------------------------- */
+function showProductDetail(pid){
+  hideAllSections(); $('#product-detail').style.display='block';
+  const prod = sampleProducts.find(p=>p.id===pid);
+  const reviews = readLS(LS_REVIEWS, []).filter(r=>r.productId===pid);
+  $('#product-content').innerHTML = `
+    <div style="display:flex;gap:12px">
+      <img src="${prod.img}" style="width:220px;height:160px;object-fit:cover;border-radius:8px">
+      <div>
+        <h3>${prod.name}</h3>
+        <div class="price">₹ ${prod.price}</div>
+        <p class="small">Product description (demo).</p>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button class="btn" data-buy="${prod.id}">Add to Cart</button>
+          <button class="btn-ghost" data-wish="${prod.id}">Add to Wishlist</button>
+        </div>
+      </div>
+    </div>
+    <hr>
+    <h4>Leave a review</h4>
+    <form id="review-form">
+      <label>Rating</label>
+      <select id="review-rating"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select>
+      <label>Comment</label><textarea id="review-comment" rows="3"></textarea>
+      <div style="margin-top:8px"><button class="btn" type="submit">Submit Review</button></div>
+      <p id="review-msg" class="small"></p>
+    </form>
+    <div style="margin-top:12px"><h4>Reviews</h4><div id="product-reviews"></div></div>
+  `;
+  // render existing reviews
+  const revCont = $('#product-reviews'); revCont.innerHTML='';
+  reviews.forEach(r=>{
+    const el = document.createElement('div'); el.className='list-item';
+    el.innerHTML = `<div class="meta"><strong>${r.userName}</strong><div class="small">Rating: ${r.rating} • ${new Date(r.date).toLocaleString()}</div><div style="margin-top:6px">${r.comment}</div></div>`;
+    revCont.appendChild(el);
+  });
+  // attach submit handler
+  $('#review-form').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    const s = getSession(); if(!s){ alert('Login to review'); $('#modal-auth').classList.add('open'); return }
+    const rating = $('#review-rating').value; const comment = $('#review-comment').value.trim();
+    if(!comment){ $('#review-msg').textContent='Comment required'; return }
+    const all = readLS(LS_REVIEWS, []); all.push({id:'r'+Date.now(),productId:prod.id,userId:s.id,userName:s.name,rating:parseInt(rating),comment,date:new Date().toISOString()});
+    writeLS(LS_REVIEWS, all); $('#review-msg').textContent='Thanks for reviewing'; showProductDetail(pid);
+  }, {once:true});
+}
+
+$('#back-to-products').addEventListener('click', ()=>{ hideAllSections(); document.getElementById('products-grid').parentElement.style.display='block'; $('#product-detail').style.display='none'; });
+
+/* open product detail by clicking product card */
+document.addEventListener('click', e=>{
+  if(e.target.closest('.product')){
+    const card = e.target.closest('.product');
+    const buyBtn = card.querySelector('[data-buy]') || card.querySelector('[data-wish]');
+    const pid = buyBtn?.getAttribute('data-buy') || buyBtn?.getAttribute('data-wish');
+    if(pid) showProductDetail(pid);
+  }
+});
+
+/* -------------------------
+  Reviews page
+  ------------------------- */
+$('#view-reviews').addEventListener('click', ()=> {
+  hideAllSections(); $('#reviews-section').style.display='block';
+  const reviews = readLS(LS_REVIEWS, []);
+  const out = $('#reviews-list'); out.innerHTML='';
+  if(reviews.length===0) out.innerHTML = '<p class="small">No reviews yet.</p>';
+  reviews.forEach(r=>{
+    const prod = sampleProducts.find(p=>p.id===r.productId);
+    const el = document.createElement('div'); el.className='list-item';
+    el.innerHTML = `<img src="${prod.img}"><div class="meta"><strong>${r.userName}</strong><div class="small">On ${prod.name} • Rating: ${r.rating}</div><div style="margin-top:6px">${r.comment}</div></div>`;
+    out.appendChild(el);
+  });
+});
+
+/* -------------------------
+  Contact, Support & Reports
+  ------------------------- */
+$('#contact-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  $('#contact-msg').textContent='Message sent. We will reply via email.';
+  $('#contact-form').reset();
+});
+
+$('#open-support').addEventListener('click', ()=> $('#modal-support').classList.add('open'));
+$('#close-support').addEventListener('click', ()=> $('#modal-support').classList.remove('open'));
+$('#support-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const s = getSession(); if(!s){ alert('Login to submit support'); $('#modal-support').classList.remove('open'); $('#modal-auth').classList.add('open'); return }
+  const subj = $('#support-subject').value.trim(), details = $('#support-details').value.trim(), oid = $('#support-order').value.trim();
+  if(!subj || !details){ $('#support-msg').textContent='Please add subject and details'; return }
+  const all = readLS(LS_SUPPORT, []); all.push({id:'sup'+Date.now(),userId:s.id,subject:subj,orderId:oid,details,date:new Date().toISOString()}); writeLS(LS_SUPPORT, all);
+  $('#support-msg').textContent='Support request submitted.'; $('#support-form').reset();
+});
+
+$('#open-report').addEventListener('click', ()=> $('#modal-report').classList.add('open'));
+$('#close-report').addEventListener('click', ()=> $('#modal-report').classList.remove('open'));
+$('#report-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const s = getSession(); if(!s){ alert('Login to submit report'); $('#modal-report').classList.remove('open'); $('#modal-auth').classList.add('open'); return }
+  const type = $('#report-type').value, order = $('#report-orderid').value.trim(), details = $('#report-details').value.trim();
+  if(!details){ $('#report-msg').textContent='Please provide details'; return }
+  const reps = readLS(LS_REPORTS, []); reps.push({id:'rep'+Date.now(),userId:s.id,type,orderId:order,details,date:new Date().toISOString()}); writeLS(LS_REPORTS, reps);
+  $('#report-msg').textContent='Report submitted.'; $('#report-form').reset();
+});
+
+/* -------------------------
+  Misc utilities
+  ------------------------- */
+function hideAllSections(){
+  ['orders-section','wishlist-section','product-detail','reviews-section'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display='none' });
+}
+/* nav smooth */
+$$('[data-nav]').forEach(a=> a.addEventListener('click', e=>{ e.preventDefault(); const id = a.getAttribute('href').slice(1); document.getElementById(id)?.scrollIntoView({behavior:'smooth'}); }));
+
+/* close modals on outside click */
+$$('.modal').forEach(m=> m.addEventListener('click', e=>{ if(e.target === m) m.classList.remove('open') }));
+
+/* initialize demo user and render initial UI */
+(function seed(){
+  const users = readLS(LS_USERS, []); if(!users.some(u=>u.email==='demo@demo.com')){ users.push({id:'u_demo',name:'Demo User',email:'demo@demo.com',mobile:'9999999999',password:'demo123'}); writeLS(LS_USERS, users); }
+})();
+renderCategories(); renderProducts(); initCarousel(); renderSession(); updateCartCount();
+
+</script>
+</body>
+</html>
